@@ -1,0 +1,35 @@
+article {
+  max-width: 440px;
+  margin: auto;
+  padding: clamp(20px, 4vw, 36px);
+}
+h1 {
+  font-size: 32px;
+  margin: 0 0 24px;
+}
+label {
+  display: block;
+  margin: 16px 0 6px;
+}
+input {
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+  width: 100%;
+  font: inherit;
+}
+button {
+  width: 100%;
+  margin-top: 24px;
+}
+p {
+  margin: 20px 0 0;
+  text-align: center;
+}
+[role='alert']:not(:empty) {
+  font-size: 14px;
+  margin-top: 6px;
+  color: var(--accent);
+}

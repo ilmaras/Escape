@@ -1,0 +1,79 @@
+<article>
+  <h1>{{ id() ? 'Redaguoti rezervaciją' : 'Nauja rezervacija' }}</h1>
+  @if (original.error() || details.error()) {
+    <p role="alert">{{ message(original.error() || details.error()) }}</p>
+    <a routerLink="/reservations">Mano rezervacijos</a>
+  } @else if (room(); as current) {
+    <h2>{{ current.name }}</h2>
+    <form (ngSubmit)="save()">
+      <fieldset [disabled]="pending()">
+        <label for="day">Data</label>
+        <input
+          id="day"
+          type="date"
+          name="date"
+          [ngModel]="date()"
+          (ngModelChange)="date.set($event); error.set('')"
+          required
+        />
+        @if (!date()) {
+          <p role="alert">Pasirinkite datą.</p>
+        } @else if (schedule.isLoading() && !schedule.hasValue()) {
+          <p role="status">Kraunami seansai…</p>
+        } @else if (schedule.error()) {
+          <p role="alert">{{ message(schedule.error()) }}</p>
+          <button type="button" (click)="schedule.reload()">Bandyti dar kartą</button>
+        } @else if (!available().length) {
+          <p role="status">Šią dieną laisvų seansų nėra.</p>
+        } @else {
+          <label for="session">Seansas</label>
+          <select
+            id="session"
+            name="session"
+            [ngModel]="validSession() ? selected() : 0"
+            (ngModelChange)="selected.set($event); error.set('')"
+          >
+            <option [ngValue]="0" disabled>Pasirinkite laiką</option>
+            @for (slot of available(); track slot.id) {
+              <option [ngValue]="slot.id">{{ slot.startTime.slice(11, 16) }}</option>
+            }
+          </select>
+          @if (!validSession() && selected()) {
+            <p role="alert">Pasirinktas seansas nebepasiekiamas. Rinkitės kitą laiką.</p>
+          }
+        }
+        <label for="players"
+          >Dalyvių skaičius ({{ current.minPlayers }}–{{ current.maxPlayers }})</label
+        >
+        <input
+          type="number"
+          id="players"
+          name="players"
+          [min]="current.minPlayers"
+          [max]="current.maxPlayers"
+          [ngModel]="players()"
+          (ngModelChange)="players.set($event); error.set('')"
+          required
+        />
+        @if (!validPlayers()) {
+          <p role="alert">
+            Įveskite sveiką skaičių nuo {{ current.minPlayers }} iki {{ current.maxPlayers }}.
+          </p>
+        }
+        @if (error()) {
+          <p role="alert">{{ error() }}</p>
+        }
+        <div class="actions">
+          <button class="action" [disabled]="!validSession() || !validPlayers() || pending()">
+            {{ pending() ? 'Saugoma…' : id() ? 'Išsaugoti' : 'Rezervuoti' }}
+          </button>
+          @if (!pending()) {
+            <a [routerLink]="id() ? ['/reservations'] : ['/rooms', current.id]">Grįžti</a>
+          }
+        </div>
+      </fieldset>
+    </form>
+  } @else {
+    <p role="status">Kraunama…</p>
+  }
+</article>

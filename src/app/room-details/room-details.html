@@ -1,0 +1,66 @@
+<a routerLink="/rooms">← Visi kambariai</a>
+@if (details.isLoading()) {
+  <p role="status">Kraunamas kambarys…</p>
+} @else if (details.error()) {
+  <p role="alert">Nepavyko įkelti kambario.</p>
+  <button class="action" (click)="details.reload()">Bandyti dar kartą</button>
+} @else if (room(); as current) {
+  <div class="details">
+    <article>
+      <app-room-art [room]="current" />
+      <div class="info">
+        <h1>{{ current.name }}</h1>
+        <p>{{ current.description }}</p>
+        <div class="meta">
+          {{ current.duration }} min. · {{ current.minPlayers }}–{{ current.maxPlayers }} žaidėjai
+        </div>
+        <div class="row level">
+          Sudėtingumas {{ current.difficulty }}/5 <b>{{ current.price }} €</b>
+        </div>
+      </div>
+    </article>
+    <article class="info">
+      <h2>Seansai</h2>
+      <label for="date">Pasirinkite datą</label>
+      <input id="date" type="date" #day [value]="date()" (change)="date.set(day.value)" />
+      @if (!date()) {
+        <p role="status">Nurodykite datą.</p>
+      } @else if (schedule.isLoading() && !schedule.hasValue()) {
+        <p role="status">Kraunami seansai…</p>
+      } @else if (schedule.error()) {
+        <p role="alert">Nepavyko įkelti seansų.</p>
+        <button class="action" (click)="schedule.reload()">Bandyti dar kartą</button>
+      } @else if (schedule.hasValue()) {
+        <div class="times">
+          @for (session of schedule.value().sessions; track session.id) {
+            <button
+              [disabled]="session.started || session.booked"
+              [attr.aria-pressed]="selected() === session.id"
+              (click)="selected.set(session.id)"
+            >
+              {{ session.startTime.slice(11, 16) }}
+              <span>{{
+                session.started
+                  ? 'Prasidėjęs'
+                  : session.mine
+                    ? 'Mano rezervacija'
+                    : session.booked
+                      ? 'Užimta'
+                      : selected() === session.id
+                        ? 'Pasirinkta'
+                        : 'Laisva'
+              }}</span>
+            </button>
+          } @empty {
+            <p role="status">Šią dieną seansų nėra.</p>
+          }
+        </div>
+        @if (selected(); as choice) {
+          <a class="action book" [routerLink]="['/reservations/new', current.id, date(), choice]"
+            >Rezervuoti</a
+          >
+        }
+      }
+    </article>
+  </div>
+}

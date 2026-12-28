@@ -1,0 +1,66 @@
+<article>
+  <h1>{{ register ? 'Registracija' : 'Prisijungimas' }}</h1>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <label for="email">El. paštas</label>
+    <input
+      id="email"
+      type="email"
+      autocomplete="username"
+      formControlName="email"
+      aria-describedby="email-error"
+      required
+    />
+    <div id="email-error" role="alert">
+      @if (fields.email.touched && fields.email.invalid) {
+        Įveskite tinkamą el. pašto adresą.
+      }
+    </div>
+    <label for="password">Slaptažodis</label>
+    <input
+      id="password"
+      type="password"
+      [autocomplete]="register ? 'new-password' : 'current-password'"
+      formControlName="password"
+      aria-describedby="password-error"
+      required
+    />
+    <div id="password-error" role="alert">
+      @if (fields.password.touched && fields.password.invalid) {
+        Slaptažodį turi sudaryti 8–128 simboliai.
+      } @else if (fields.password.touched && matchesEmail) {
+        Slaptažodis negali sutapti su el. paštu.
+      }
+    </div>
+    @if (register) {
+      <label for="confirm">Pakartokite slaptažodį</label>
+      <input
+        id="confirm"
+        type="password"
+        autocomplete="new-password"
+        formControlName="confirm"
+        aria-describedby="confirm-error"
+        required
+      />
+      <div id="confirm-error" role="alert">
+        @if (
+          fields.confirm.touched &&
+          (fields.confirm.invalid || fields.password.value !== fields.confirm.value)
+        ) {
+          Slaptažodžiai turi sutapti.
+        }
+      </div>
+    }
+    @if (error()) {
+      <div role="alert">{{ error() }}</div>
+    }
+    <button class="action" type="submit" [disabled]="pending()">
+      {{ pending() ? 'Palaukite…' : register ? 'Registruotis' : 'Prisijungti' }}
+    </button>
+  </form>
+  <p>
+    {{ register ? 'Jau turite paskyrą?' : 'Neturite paskyros?' }}
+    <a queryParamsHandling="preserve" [routerLink]="register ? '/login' : '/register'">{{
+      register ? 'Prisijungti' : 'Registruotis'
+    }}</a>
+  </p>
+</article>

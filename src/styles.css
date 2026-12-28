@@ -1,0 +1,248 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  --bg: #f4f5f7;
+  --card: white;
+  --ink: #242938;
+  --sub: #505868;
+  --line: #dde0e7;
+  --accent: #4653bd;
+  --on: white;
+  --title: Arial, sans-serif;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.5 Arial,
+    sans-serif;
+}
+body.dark {
+  color-scheme: dark;
+  --bg: #101416;
+  --card: #1b2225;
+  --ink: #fff5e3;
+  --sub: #c0c8c8;
+  --line: #374044;
+  --accent: #f4bf72;
+  --on: #191917;
+  --title: Georgia, serif;
+  background: radial-gradient(ellipse at 70% 0%, #263334, transparent 58%), var(--bg);
+  min-height: 100vh;
+}
+header {
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+nav,
+main {
+  width: min(1220px, 92%);
+  margin: auto;
+}
+nav,
+.row,
+.switch,
+.logo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+nav {
+  min-height: 78px;
+}
+.logo {
+  letter-spacing: 3px;
+  font-size: 19px;
+  font-weight: 800;
+}
+.logo svg {
+  width: 30px;
+  color: var(--accent);
+}
+.switch {
+  padding: 4px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  gap: 0;
+}
+button,
+.action {
+  font:
+    600 14px Arial,
+    sans-serif;
+  background: transparent;
+  color: var(--sub);
+  cursor: pointer;
+  border: none;
+  padding: 11px 16px;
+  border-radius: 20px;
+}
+button[aria-pressed='true'],
+.action {
+  color: var(--on);
+  background: var(--accent);
+}
+button:hover,
+.action:hover {
+  filter: brightness(0.91);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+main {
+  padding: clamp(28px, 5vw, 68px) 0;
+}
+h1,
+h2 {
+  font-family: var(--title);
+  line-height: 1.13;
+  margin: 0;
+  letter-spacing: -0.03em;
+}
+h1 {
+  font-size: clamp(33px, 4vw, 55px);
+  margin: 8px 0 32px;
+}
+small {
+  color: var(--accent);
+  font-weight: bold;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.rooms {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+article {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  color: var(--ink);
+  overflow: hidden;
+}
+.rooms article,
+.info {
+  display: flex;
+  flex-direction: column;
+}
+.art {
+  height: 170px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  background:
+    repeating-radial-gradient(circle, transparent 0 28px, #ffffff20 29px, transparent 30px),
+    linear-gradient(130deg, var(--light), var(--deep));
+  color: white;
+}
+.dark .art {
+  background:
+    repeating-radial-gradient(circle, transparent 0 28px, #ffffff18 29px, transparent 30px),
+    radial-gradient(circle, var(--deep), #111619);
+  color: #fff1d2;
+}
+.art svg {
+  width: 94px;
+  filter: drop-shadow(0 4px 10px #0003);
+}
+.art span {
+  position: absolute;
+  top: 12px;
+  left: 15px;
+  letter-spacing: 2px;
+  font: bold 13px monospace;
+}
+.info {
+  padding: 20px;
+  flex: 1;
+}
+h2 {
+  font-size: 23px;
+}
+p {
+  color: var(--sub);
+  font-size: 15px;
+  margin: 12px 0 20px;
+}
+.info p {
+  flex: 1;
+}
+.meta {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  font-size: 14px;
+  color: var(--sub);
+}
+.level {
+  font-size: 14px;
+  color: var(--sub);
+  margin: 8px 0 19px;
+}
+i {
+  display: inline-block;
+  width: 13px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--line);
+  margin-left: 3px;
+}
+i.on {
+  background: var(--accent);
+}
+b {
+  font-size: 22px;
+}
+.action {
+  border-radius: 9px;
+  padding: 13px 15px;
+}
+@media (max-width: 1100px) {
+  .rooms {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 620px) {
+  .rooms {
+    grid-template-columns: 1fr;
+  }
+  .logo {
+    font-size: 15px;
+    letter-spacing: 1px;
+  }
+  .logo svg {
+    width: 22px;
+  }
+  button {
+    padding: 10px;
+  }
+  .art {
+    height: 145px;
+  }
+  nav {
+    min-height: 68px;
+  }
+  h1 {
+    margin-bottom: 20px;
+  }
+}
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+.logo {
+  color: var(--ink);
+}
+button:disabled {
+  cursor: default;
+}
+button:disabled:hover {
+  filter: none;
+}
+[role='alert'] {
+  color: var(--ink);
+}

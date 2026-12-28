@@ -1,0 +1,43 @@
+<small>Pabėgimo kambariai</small>
+<h1>Pasirinkite kambarį</h1>
+@if (list.isLoading()) {
+  <p role="status">Kraunami kambariai…</p>
+} @else if (list.error()) {
+  <p role="alert">Nepavyko įkelti kambarių.</p>
+  <button class="action" (click)="list.reload()">Bandyti dar kartą</button>
+} @else if (list.hasValue()) {
+  <section class="rooms" aria-label="Kambariai">
+    @for (room of list.value().rooms; track room.id) {
+      <article>
+        <app-room-art [room]="room" />
+        <div class="info">
+          <h2>{{ room.name }}</h2>
+          <p>{{ room.description.split('. ')[0] }}.</p>
+          <div class="row meta">
+            <span>{{ room.duration }} min.</span
+            ><span>{{ room.minPlayers }}–{{ room.maxPlayers }} žaidėjai</span>
+          </div>
+          <div class="row level">
+            Sudėtingumas
+            <span role="img" [attr.aria-label]="room.difficulty + ' iš 5'">
+              @for (step of [1, 2, 3, 4, 5]; track step) {
+                <i [class.on]="step <= room.difficulty"></i>
+              }
+            </span>
+          </div>
+          <div class="row">
+            <b>{{ room.price }} €</b>
+            <a
+              class="action"
+              [routerLink]="['/rooms', room.id]"
+              [attr.aria-label]="'Plačiau apie kambarį „' + room.name + '“'"
+              >Plačiau →</a
+            >
+          </div>
+        </div>
+      </article>
+    } @empty {
+      <p role="status">Kambarių nėra.</p>
+    }
+  </section>
+}

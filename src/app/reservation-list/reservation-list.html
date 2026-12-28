@@ -1,0 +1,39 @@
+<a routerLink="/rooms">← Visi kambariai</a>
+<h1>Mano rezervacijos</h1>
+@if (list.isLoading()) {
+  <p role="status">Kraunamos rezervacijos…</p>
+} @else if (list.error()) {
+  <p role="alert">{{ message(list.error()) }}</p>
+  <button class="action" (click)="list.reload()">Bandyti dar kartą</button>
+} @else if (list.hasValue()) {
+  @for (item of list.value().reservations; track item.id) {
+    <article>
+      <div>
+        <h2>{{ item.roomName }}</h2>
+        <p>{{ item.startTime.replace('T', ' ') }} · Dalyvių skaičius – {{ item.players }}</p>
+      </div>
+      @if (confirmId() === item.id) {
+        <div>
+          <strong>Atšaukti šią rezervaciją?</strong>
+          <div class="buttons">
+            <button #keep class="action" [disabled]="pending()" (click)="confirmId.set(null)">
+              Ne
+            </button>
+            <button [disabled]="pending()" (click)="cancel(item.id)">Taip, atšaukti</button>
+          </div>
+          @if (error()) {
+            <p role="alert">{{ error() }}</p>
+          }
+        </div>
+      } @else if (!pending()) {
+        <div class="buttons">
+          <a class="action" [routerLink]="['/reservations', item.id, 'edit']">Redaguoti</a>
+          <button (click)="error.set(''); confirmId.set(item.id)">Atšaukti</button>
+        </div>
+      }
+    </article>
+  } @empty {
+    <p role="status">Rezervacijų dar neturite.</p>
+    <a class="action" routerLink="/rooms">Pasirinkti kambarį</a>
+  }
+}

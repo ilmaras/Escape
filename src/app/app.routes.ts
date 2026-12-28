@@ -19,5 +19,7 @@ export const routes: Routes = [
   { path: 'register', component: AuthForm },
   { path: 'rooms', component: RoomList },
   { path: 'rooms/:id', component: RoomDetails },
+
+  // Neatpazintus adresus nukreipti i kambariu sarasa
   { path: '**', redirectTo: 'rooms' },
 ];

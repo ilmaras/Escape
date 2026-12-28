@@ -53,6 +53,7 @@ function seedDemo(database) {
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(id) DO NOTHING
   `);
+  // Kiekvienam kambariui papildome 7 dienu tvarkarasti be pasikartojanciu laiku
   const addSession = database.prepare(`
     INSERT INTO sessions (room_id, start_time)
     VALUES (?, date(?, ?) || 'T' || ?)
@@ -72,6 +73,7 @@ function seedDemo(database) {
 export function openDatabase(path = new URL('./data/escape.db', import.meta.url)) {
   const database = new DatabaseSync(path);
   try {
+    // Lenteliu kurimas ir demonstraciniu duomenu irasymas vyksta vienoje transakcijoje
     database.exec(`
       PRAGMA foreign_keys = ON;
       BEGIN;

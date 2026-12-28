@@ -2,6 +2,7 @@ import { readJson } from './read-json.mjs';
 const SQLITE_CONSTRAINT_UNIQUE = 2067;
 
 export function createReservations(db, auth) {
+  // Naudotojo rezervacijas susiejame su seanso laiku ir kambario pavadinimu
   const query = `
     SELECT r.id, r.session_id AS sessionId, r.players, s.room_id AS roomId,
            s.start_time AS startTime, rooms.name AS roomName
@@ -33,6 +34,7 @@ export function createReservations(db, auth) {
       return send(405, { error: 'Netinkamas užklausos metodas.' });
     }
     const input = method === 'POST' || method === 'PUT' ? await readJson(request) : null;
+    // Rezervacijos savininka nustatome pagal prisijungimo sesija
     const user = auth.session(request);
     if (!user) return send(401, { error: 'Prisijunkite prie paskyros.' });
 
@@ -79,6 +81,7 @@ export function createReservations(db, auth) {
       change.run(sessionId, players, user.id, id);
       return send(200, { reservation: find.get(user.id, id) });
     } catch (error) {
+      // Unikalus session_id neleidzia dukart rezervuoti to paties seanso
       if (error.errcode === SQLITE_CONSTRAINT_UNIQUE)
         return send(409, { error: 'Šis seansas jau užimtas.' });
       throw error;

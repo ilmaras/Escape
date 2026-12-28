@@ -17,14 +17,17 @@ export class RoomService {
   }
 
   sessions(room: Signal<Room | undefined>, date: Signal<string>) {
+    // Pakeitus kambari arba data, httpResource uzklausia naujo tvarkarascio
     const schedule = httpResource<{ sessions: Session[] }>(() => {
       const current = room();
       if (!current || !date()) return undefined;
       return { url: `/api/rooms/${current.id}/sessions`, params: { date: date() } };
     });
+    // Polling kas sekunde, kol veikia tvarkarasti rodantis komponentas
     interval(1000)
       .pipe(takeUntilDestroyed())
       .subscribe(() => {
+        // Atnaujinti tik gavus duomenis ir nesant vykdomos uzklausos
         if (schedule.hasValue() && !schedule.isLoading()) schedule.reload();
       });
     return schedule;

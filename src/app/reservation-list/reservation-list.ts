@@ -17,6 +17,7 @@ export class ReservationList {
   private readonly keep = viewChild<ElementRef<HTMLButtonElement>>('keep');
 
   constructor() {
+    // Fokusas ant „Ne“, kad Enter netycia neatsauktu rezervacijos
     afterRenderEffect(() => this.keep()?.nativeElement.focus());
   }
 

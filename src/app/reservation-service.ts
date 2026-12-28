@@ -27,6 +27,7 @@ export class ReservationService {
     });
   }
 
+  // Esama rezervacija keiciama per PUT, nauja kuriama per POST
   save(id: string | undefined, sessionId: number, players: number) {
     const data = { sessionId, players };
     return firstValueFrom(

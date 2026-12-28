@@ -18,6 +18,7 @@ export function createApi(db) {
     FROM rooms`;
   const listRooms = db.prepare(rooms + ' ORDER BY id');
   const findRoom = db.prepare(rooms + ' WHERE id = ?');
+  // LEFT JOIN itraukia ir laisvus seansus, kuriems nera rezervacijos
   const listSessions = db.prepare(`
     SELECT s.id, s.room_id AS roomId, s.start_time AS startTime,
            r.id IS NOT NULL AS booked, r.user_id = ? AS mine,
@@ -28,6 +29,16 @@ export function createApi(db) {
   `);
 
   return createServer(async (request, response) => {
+    // API naudojami HTTP atsakymu kodai
+    // 200 - uzklausa ivykdyta
+    // 201 - sukurta paskyra arba rezervacija
+    // 204 - rezervacija pasalinta, atsakymas be turinio
+    // 400 - netinkami uzklausos duomenys
+    // 401 - nera galiojancios sesijos arba klaidingi prisijungimo duomenys
+    // 404 - adresas, kambarys arba naudotojo rezervacija nerasta
+    // 405 - siuo adresu HTTP metodas neleidziamas
+    // 409 - seansas uzimtas ar prasidejes arba el. pastas jau registruotas
+    // 500 - vidine serverio klaida
     function send(status, body) {
       response.writeHead(status, {
         'Content-Type': 'application/json; charset=utf-8',

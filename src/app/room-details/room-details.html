@@ -39,6 +39,7 @@
               (click)="selected.set(session.id)"
             >
               {{ session.startTime.slice(11, 16) }}
+              <!-- Busena rasoma tekstu, kad ja butu galima atskirti ir be spalvu -->
               <span>{{
                 session.started
                   ? 'Prasidėjęs'

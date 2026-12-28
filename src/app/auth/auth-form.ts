@@ -49,6 +49,7 @@ export class AuthForm {
     this.pending.set(true);
     try {
       await this.auth.submit(this.register ? 'register' : 'login', email, password);
+      // Grizti i rezervacijos puslapi arba kambariu sarasa
       const destination =
         this.returnUrl && /^\/reservations(\/|$)/.test(this.returnUrl) ? this.returnUrl : '/rooms';
       await this.router.navigateByUrl(destination, { replaceUrl: true });

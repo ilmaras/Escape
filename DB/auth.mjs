@@ -28,6 +28,7 @@ async function credentials(request) {
 }
 
 export function createAuth(db) {
+  // Sesija galioja, jei sutampa rakto maisa ir dar nepasibaige galiojimo laikas
   const lookup = db.prepare(`
     SELECT u.id, u.email, s.expires_at AS expiresAt
     FROM users u JOIN auth_sessions s ON u.id = s.user_id
@@ -71,21 +72,26 @@ export function createAuth(db) {
       if (password.trim().toLowerCase() === email) {
         return send(400, { error: 'Slaptažodis negali sutapti su el. paštu.' });
       }
+      // Kiekvienos paskyros druska - 16 atsitiktiniu baitu (32 hex simboliai)
       const salt = randomBytes(16).toString('hex');
+      // scrypt sukuria 64 baitu slaptazodzio maisa (128 hex simboliai)
       const hash = await derive(password, salt, 64);
       user = insert.get(email, hash.toString('hex'), salt);
       if (!user) return send(409, { error: 'Šis el. paštas jau užregistruotas.' });
     } else {
       user = find.get(email);
+      // Su issaugota druska perskaiciuojame slaptazodzio maisa ir palyginame su irasytaja
       const hash = await derive(password, user?.salt ?? randomBytes(16).toString('hex'), 64);
       if (!user || !timingSafeEqual(hash, Buffer.from(user.password_hash, 'hex'))) {
         return send(401, { error: 'Neteisingas el. paštas arba slaptažodis.' });
       }
     }
 
+    // Slaptuke siunciamas 32 baitu sesijos raktas (64 hex simboliai)
     const token = randomBytes(32).toString('hex');
     const expiresAt = Date.now() + lifetime * 1000;
     remove.run(sessionKey(request), Date.now());
+    // Bazeje saugoma tik rakto SHA-256 maisa (32 baitai)
     save.run(user.id, digest(token), expiresAt);
     cookie(response, token, lifetime);
     send(path === 'register' ? 201 : 200, { user: { id: user.id, email, expiresAt } });

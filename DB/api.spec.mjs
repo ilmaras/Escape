@@ -6,6 +6,7 @@ import { openDatabase } from './sqlite.mjs';
 
 let db, server, url;
 
+// Kiekvienam API testui sukuriama atskira SQLite baze atmintyje
 beforeEach(async () => {
   db = openDatabase(':memory:');
   server = createApi(db);

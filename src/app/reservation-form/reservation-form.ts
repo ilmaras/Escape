@@ -18,6 +18,7 @@ export class ReservationForm {
   private readonly service = inject(ReservationService);
   private readonly rooms = inject(RoomService);
   private readonly router = inject(Router);
+  // Esamos rezervacijos duomenys redagavimo atveju
   protected readonly original = this.service.get(this.id);
   private readonly item = computed(() =>
     this.original.hasValue() ? this.original.value().reservation : undefined,
@@ -28,6 +29,7 @@ export class ReservationForm {
   protected readonly room = computed(() =>
     this.details.hasValue() ? this.details.value().room : undefined,
   );
+  // Pradines formos reiksmes kuriant arba redaguojant rezervacija
   protected readonly date = linkedSignal(
     () => this.item()?.startTime.slice(0, 10) ?? this.day() ?? '',
   );
@@ -40,12 +42,14 @@ export class ReservationForm {
     const day = item?.startTime.slice(0, 10) ?? this.day();
     return day === this.date() ? (item?.sessionId ?? Number(this.sessionId())) : 0;
   });
+  // Laisvi seansai ir redaguojamos rezervacijos seansas
   protected readonly available = computed(() => {
     if (!this.schedule.hasValue()) return [];
     return this.schedule
       .value()
       .sessions.filter((s) => !s.started && (!s.booked || s.id === this.item()?.sessionId));
   });
+  // Seanso ir dalyviu skaiciaus patikra
   protected readonly validSession = computed(() =>
     this.available().some((s) => s.id === this.selected()),
   );
@@ -70,6 +74,7 @@ export class ReservationForm {
       await this.router.navigateByUrl('/reservations', { replaceUrl: true });
     } catch (error) {
       this.error.set(reservationError(error));
+      // Seansas galejo prasideti arba ji rezervavo kita grupe
       if (error instanceof HttpErrorResponse && error.status === 409) this.schedule.reload();
     } finally {
       this.pending.set(false);
